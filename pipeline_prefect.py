@@ -26,6 +26,10 @@ PREPROCESSOR_PATH = BASE_DIR / "preprocessor.joblib"
 
 PYTHON_FILES = ["model_pipeline.py", "main.py", "pipeline_prefect.py"]
 
+# Configuration de l'API FastAPI
+API_HOST = "0.0.0.0"  # nosec B104
+API_PORT = "8000"
+
 
 # ==========================================
 # TASKS : INSTALLATION ET QUALITÉ DU CODE
@@ -98,6 +102,31 @@ def load_model_task():
 @task(name="Evaluate Model")
 def evaluate_model_task(model, X_test, y_test):
     return evaluate_model(model, X_test, y_test)
+
+
+# ==========================================
+# TASK : API FASTAPI
+# ==========================================
+
+
+@task(name="Start API")
+def start_api_task():
+    """Lance l'API FastAPI (app.py) avec Uvicorn."""
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "uvicorn",
+            "app:app",
+            "--reload",
+            "--host",
+            API_HOST,
+            "--port",
+            API_PORT,
+        ],
+        cwd=BASE_DIR,
+        check=True,
+    )
 
 
 # ==========================================
@@ -189,6 +218,17 @@ def code_flow():
 
 
 # ==========================================
+# FLOW 5 : API
+# ==========================================
+
+
+@flow(name="api")
+def api_flow():
+
+    start_api_task()
+
+
+# ==========================================
 # MAIN : CHOIX DU FLOW
 # ==========================================
 
@@ -198,7 +238,7 @@ if __name__ == "__main__":
 
     parser.add_argument(
         "--flow",
-        choices=["all", "entrainement", "evaluate", "code"],
+        choices=["all", "entrainement", "evaluate", "code", "api"],
         required=True,
         help="Flow à exécuter",
     )
@@ -216,3 +256,6 @@ if __name__ == "__main__":
 
     elif args.flow == "code":
         code_flow()
+
+    elif args.flow == "api":
+        api_flow()

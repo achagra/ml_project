@@ -6,3 +6,11 @@ __pycache__/
 nohup.out
 .env
 mlruns/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+uvicorn.log
+nohup.out
+api_prefect.log
+.prefect/

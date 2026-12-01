@@ -21,4 +21,9 @@ if __name__ == "__main__":
             name="ml-pipeline-code",
             tags=["code", "mlops"],
         ),
+         all_flow.to_deployment(
+    name="ml-pipeline-all",
+    cron="*/2 * * * *",          # toutes les 2 minutes (test)
+    tags=["full-pipeline", "mlops"],
+),
     )
