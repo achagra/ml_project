@@ -14,3 +14,8 @@ uvicorn.log
 nohup.out
 api_prefect.log
 .prefect/
+
+# Artefacts et base locale MLflow
+mlartifacts/
+mlflow.db
+mlflow.db-*

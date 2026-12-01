@@ -30,6 +30,10 @@ PYTHON_FILES = ["model_pipeline.py", "main.py", "pipeline_prefect.py"]
 API_HOST = "0.0.0.0"  # nosec B104
 API_PORT = "8000"
 
+# Configuration de l'interface MLflow
+MLFLOW_PORT = "5000"
+MLFLOW_URI = f"sqlite:///{BASE_DIR / 'mlflow.db'}"
+
 
 # ==========================================
 # TASKS : INSTALLATION ET QUALITÉ DU CODE
@@ -123,6 +127,32 @@ def start_api_task():
             API_HOST,
             "--port",
             API_PORT,
+        ],
+        cwd=BASE_DIR,
+        check=True,
+    )
+
+
+# ==========================================
+# TASK : INTERFACE MLFLOW
+# ==========================================
+
+
+@task(name="Start MLflow UI")
+def start_mlflow_ui_task():
+    """Lance l'interface MLflow (backend SQLite) sur le port 5000."""
+    subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "mlflow",
+            "ui",
+            "--backend-store-uri",
+            MLFLOW_URI,
+            "--host",
+            API_HOST,
+            "--port",
+            MLFLOW_PORT,
         ],
         cwd=BASE_DIR,
         check=True,
@@ -229,6 +259,17 @@ def api_flow():
 
 
 # ==========================================
+# FLOW 6 : MLFLOW UI
+# ==========================================
+
+
+@flow(name="mlflow")
+def mlflow_flow():
+
+    start_mlflow_ui_task()
+
+
+# ==========================================
 # MAIN : CHOIX DU FLOW
 # ==========================================
 
@@ -238,7 +279,7 @@ if __name__ == "__main__":
 
     parser.add_argument(
         "--flow",
-        choices=["all", "entrainement", "evaluate", "code", "api"],
+        choices=["all", "entrainement", "evaluate", "code", "api", "mlflow"],
         required=True,
         help="Flow à exécuter",
     )
@@ -259,3 +300,6 @@ if __name__ == "__main__":
 
     elif args.flow == "api":
         api_flow()
+
+    elif args.flow == "mlflow":
+        mlflow_flow()
